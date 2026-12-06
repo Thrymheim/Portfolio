@@ -2,73 +2,42 @@ document.addEventListener('DOMContentLoaded', function() {
     // Language Toggle
     const langToggle = document.getElementById('langToggle');
     const langText = langToggle.querySelector('.lang-text');
-    let currentLang = 'en';
+    const typedText = document.getElementById('typedText');
+    const typedStringsByLang = {
+        en: ['AI Engineer', 'Technology Enthusiast', 'Problem Solver', 'Web Developer'],
+        fa: ['مهندس هوش مصنوعی', 'علاقه‌مند به تکنولوژی', 'راهکار‌ساز', 'توسعه دهنده وب']
+    };
+    let currentLang = 'fa';
+    let typedStrings = typedStringsByLang.fa;
 
-    function toggleLanguage() {
-        currentLang = currentLang === 'en' ? 'fa' : 'en';
+    function applyLanguage(lang) {
+        currentLang = lang;
         const html = document.documentElement;
-        
-        if (currentLang === 'fa') {
-            html.setAttribute('dir', 'rtl');
-            html.setAttribute('lang', 'fa');
-        } else {
-            html.setAttribute('dir', 'ltr');
-            html.setAttribute('lang', 'en');
-        }
+        html.setAttribute('dir', lang === 'fa' ? 'rtl' : 'ltr');
+        html.setAttribute('lang', lang);
 
-        // Handle hero name
-        const heroName = document.querySelector('.hero-name');
-        if (heroName) {
-            heroName.textContent = heroName.getAttribute('data-' + currentLang);
-        }
-
-        // Handle "هستم" greeting suffix for Persian
-        const greetingFa = document.querySelector('.hero-greeting-fa');
-        if (greetingFa) {
-            greetingFa.style.display = currentLang === 'fa' ? 'inline' : 'none';
-        }
-
-        // Update all text elements with data attributes
-        document.querySelectorAll('[data-en]').forEach(function(el) {
-            const text = el.getAttribute('data-' + currentLang);
-            if (text) {
-                if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
-                    // Don't update input values
-                } else if (el.classList.contains('hero-name') || el.classList.contains('hero-greeting-fa')) {
-                    // Skip - already handled above
-                } else {
-                    // Handle elements with child elements (like "About <span class='highlight'>Me</span>")
-                    if (el.querySelector('.highlight')) {
-                        if (text.includes('Me') && el.querySelector('.highlight')) {
-                            el.innerHTML = 'About <span class="highlight">Me</span>';
-                        } else if (text.includes('Skills') && el.querySelector('.highlight')) {
-                            el.innerHTML = 'My <span class="highlight">Skills</span>';
-                        } else if (text.includes('Projects') && el.querySelector('.highlight')) {
-                            el.innerHTML = 'Featured <span class="highlight">Projects</span>';
-                        } else if (text.includes('Touch') && el.querySelector('.highlight')) {
-                            el.innerHTML = 'Get In <span class="highlight">Touch</span>';
-                        } else {
-                            el.textContent = text;
-                        }
-                    } else {
-                        el.textContent = text;
-                    }
-                }
+        // Update all text elements that carry translations
+        document.querySelectorAll('[data-en][data-fa]').forEach(function(el) {
+            const text = el.getAttribute('data-' + lang);
+            if (text !== null) {
+                el.textContent = text;
             }
         });
 
-        // Update typed text strings
-        if (currentLang === 'fa') {
-            typedStrings = ['مهندس هوش مصنوعی', 'علاقه‌مند به تکنولوژی', 'حل‌کننده مشکلات', 'توسعه دهنده وب'];
-        } else {
-            typedStrings = ['AI Engineer', 'Technology Enthusiast', 'Problem Solver', 'Web Developer'];
-        }
+        // Restart the typing animation with the new language strings
+        typedStrings = typedStringsByLang[lang];
+        textIndex = 0;
+        charIndex = 0;
+        isDeleting = false;
+        typedText.textContent = '';
 
         // Update language toggle button text
-        langText.textContent = currentLang === 'en' ? 'FA' : 'EN';
+        langText.textContent = lang === 'en' ? 'FA' : 'EN';
     }
 
-    langToggle.addEventListener('click', toggleLanguage);
+    langToggle.addEventListener('click', function() {
+        applyLanguage(currentLang === 'en' ? 'fa' : 'en');
+    });
 
     // Navbar scroll effect
     const navbar = document.getElementById('navbar');
@@ -116,8 +85,6 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // Typing effect
-    const typedText = document.getElementById('typedText');
-    let typedStrings = ['AI Engineer', 'Technology Enthusiast', 'Problem Solver', 'Web Developer'];
     let textIndex = 0;
     let charIndex = 0;
     let isDeleting = false;
@@ -145,6 +112,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         setTimeout(type, typeSpeed);
     }
+    applyLanguage('fa');
     type();
 
     // Create particles
@@ -210,7 +178,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const originalText = btn.innerHTML;
         
         // Show loading state
-        btn.innerHTML = '<span>Sending...</span>';
+                    btn.innerHTML = '<span>' + (currentLang === 'fa' ? 'در حال ارسال...' : 'Sending...') + '</span>';
         btn.disabled = true;
         
         // Submit form via fetch to Formspree
